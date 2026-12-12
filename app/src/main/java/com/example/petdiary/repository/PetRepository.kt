@@ -17,7 +17,12 @@ class PetRepository(
 
     suspend fun insertPet(pet: Pet): Long = petDao.insert(pet)
     suspend fun updatePet(pet: Pet) = petDao.update(pet)
-    suspend fun deletePet(pet: Pet) = petDao.delete(pet)
+    suspend fun deletePet(pet: Pet) {
+        diaryEntryDao.getEntriesForPetSync(pet.id).forEach { deletePhoto(it) }
+        petDao.delete(pet)
+    }
+
+    private fun deletePhoto(e: DiaryEntry) { e.photoPath?.let { runCatching { java.io.File(it).delete() } } }
     suspend fun getPetById(id: Long): Pet? = petDao.getPetById(id)
 
     fun getEntriesForPet(petId: Long): LiveData<List<DiaryEntry>> =
@@ -25,5 +30,8 @@ class PetRepository(
 
     suspend fun insertEntry(entry: DiaryEntry): Long = diaryEntryDao.insert(entry)
     suspend fun updateEntry(entry: DiaryEntry) = diaryEntryDao.update(entry)
-    suspend fun deleteEntry(entry: DiaryEntry) = diaryEntryDao.delete(entry)
+    suspend fun deleteEntry(entry: DiaryEntry) {
+        diaryEntryDao.delete(entry)
+        deletePhoto(entry)
+    }
 }

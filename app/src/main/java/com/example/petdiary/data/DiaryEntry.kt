@@ -31,5 +31,9 @@ data class DiaryEntry(
     val weight: Double? = null,
     // Хранит имя константы EventType (FEEDING, WALK, MEDICINE, CHECKUP, OTHER).
     // По умолчанию OTHER, чтобы старый код (без указания типа) не сломался.
-    val eventType: String = EventType.OTHER.name
+    val eventType: String = EventType.OTHER.name,
+    // 0 — не указано, 1 — хорошо, 2 — нормально, 3 — плохо
+    val mood: Int = 0,
+    // Путь к фото во внутреннем хранилище приложения
+    val photoPath: String? = null
 )

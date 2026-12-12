@@ -15,7 +15,7 @@ import java.util.Locale
  */
 class TrackingRepository(private val diaryEntryDao: DiaryEntryDao) {
 
-    private val dateFormat = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault())
+    private val dateFormat = SimpleDateFormat("yyyy-MM-dd", Locale.US)
 
     private fun parseDate(dateStr: String): Date? = try {
         dateFormat.parse(dateStr)

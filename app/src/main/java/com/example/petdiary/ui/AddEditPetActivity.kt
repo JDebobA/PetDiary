@@ -20,10 +20,26 @@ class AddEditPetActivity : AppCompatActivity() {
     private var petId: Long = -1L
     private var existingPet: Pet? = null
 
+    private var birthIso = ""
+
+    private fun setupBirthPicker() {
+        binding.editBirthDate.isFocusable = false
+        binding.editBirthDate.hint = "Дата рождения (нажмите; долгое нажатие очищает)"
+        binding.editBirthDate.setOnClickListener {
+            val c = java.util.Calendar.getInstance()
+            PetLogic.parseDate(birthIso)?.let { d -> c.time = d }
+            android.app.DatePickerDialog(this, { _, y, m, d ->
+                birthIso = PetLogic.toIso(y, m, d); binding.editBirthDate.setText(PetLogic.display(birthIso))
+            }, c[java.util.Calendar.YEAR], c[java.util.Calendar.MONTH], c[java.util.Calendar.DAY_OF_MONTH]).show()
+        }
+        binding.editBirthDate.setOnLongClickListener { birthIso = ""; binding.editBirthDate.setText(""); true }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityAddEditPetBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        setupBirthPicker()
 
 
         setSupportActionBar(binding.toolbar)
@@ -45,7 +61,8 @@ class AddEditPetActivity : AppCompatActivity() {
                     binding.editName.setText(pet.name)
                     binding.editSpecies.setText(pet.species)
                     binding.editBreed.setText(pet.breed)
-                    binding.editBirthDate.setText(pet.birthDate)
+                    birthIso = pet.birthDate
+                    binding.editBirthDate.setText(PetLogic.display(pet.birthDate))
                     binding.editNotes.setText(pet.notes)
                 }
             }
@@ -60,16 +77,11 @@ class AddEditPetActivity : AppCompatActivity() {
         val name = binding.editName.text.toString().trim()
         val species = binding.editSpecies.text.toString().trim()
         val breed = binding.editBreed.text.toString().trim()
-        val birthDate = binding.editBirthDate.text.toString().trim()
+        val birthDate = birthIso
         val notes = binding.editNotes.text.toString().trim()
 
         if (name.isEmpty()) {
             binding.editName.error = "Введите имя питомца"
-            return
-        }
-
-        if (birthDate.isNotEmpty() && PetLogic.parseDate(birthDate) == null) {
-            binding.editBirthDate.error = "Дата в формате дд.мм.гггг"
             return
         }
 

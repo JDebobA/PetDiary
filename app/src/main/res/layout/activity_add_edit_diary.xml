@@ -237,6 +237,59 @@
                     android:textColor="@color/text_main"
                     android:textSize="14sp" />
 
+
+                <Button
+                    android:id="@+id/buttonMoreTypes"
+                    style="?attr/borderlessButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Другие типы событий…"
+                    android:textColor="@color/primary_brown" />
+
+                <Button
+                    android:id="@+id/buttonTemplate"
+                    style="?attr/borderlessButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Шаблон записи…"
+                    android:textColor="@color/primary_brown" />
+
+                <Button
+                    android:id="@+id/buttonPhoto"
+                    style="?attr/borderlessButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="📷 Добавить фото"
+                    android:textColor="@color/primary_brown" />
+
+                <ImageView
+                    android:id="@+id/imagePreview"
+                    android:layout_width="match_parent"
+                    android:layout_height="160dp"
+                    android:scaleType="centerCrop"
+                    android:visibility="gone"
+                    android:contentDescription="Фото" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Самочувствие"
+                    android:textColor="@color/text_main"
+                    android:textSize="14sp" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:orientation="horizontal">
+
+                    <TextView android:id="@+id/moodGood" style="@style/MoodChip" android:text="😊" />
+                    <TextView android:id="@+id/moodOk" style="@style/MoodChip" android:text="😐" />
+                    <TextView android:id="@+id/moodBad" style="@style/MoodChip" android:text="😿" />
+                </LinearLayout>
+
             </LinearLayout>
         </ScrollView>
 

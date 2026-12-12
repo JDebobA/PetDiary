@@ -17,6 +17,7 @@ import kotlinx.coroutines.launch
 import androidx.appcompat.app.AlertDialog
 import android.widget.Toast
 import com.example.petdiary.repository.ReminderRepository
+import com.example.petdiary.repository.Reminders
 import com.example.petdiary.repository.TrackingRepository
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -91,8 +92,11 @@ class MainActivity : AppCompatActivity() {
         fun showFeed() {
             val names = viewModel.allPets.value.orEmpty().associate { it.id to it.name }
             val recent = PetLogic.newestFirst(viewModel.allEntries.value.orEmpty()).take(20)
+            val today = SimpleDateFormat("Сегодня, d MMMM", Locale("ru")).format(Date())
+            binding.textDate.text = today + "\n" + PetLogic.todaySummary(viewModel.allEntries.value.orEmpty())
             feed.submitList(recent.map { it.copy(title = "${names[it.petId].orEmpty()}: ${it.title}") })
         }
+        binding.recyclerViewEntries.onSwipeDelete(feed) { e -> confirmDelete("запись") { viewModel.deleteEntry(e) } }
         viewModel.allEntries.observe(this) { showFeed() }
         viewModel.allPets.observe(this) { showFeed() }
 
@@ -102,11 +106,40 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, AddEditPetActivity::class.java))
         }
 
+        binding.iconBell.setOnLongClickListener { showReminders(); true }
         binding.iconBell.setOnClickListener {
             lifecycleScope.launch {
                 val notifications = reminderRepository.getNotifications()
                 showNotifications(notifications)
             }
         }
+    }
+
+    /** Долгое нажатие на колокольчик: ежедневные напоминания. Нажатие на пункт удаляет его. */
+    private fun showReminders() {
+        val items = Reminders.all(this)
+        androidx.appcompat.app.AlertDialog.Builder(this)
+            .setTitle("Ежедневные напоминания")
+            .setItems(items.map { it.replace("|", "  ") }.toTypedArray()) { _, i ->
+                confirmDelete("напоминание") { Reminders.remove(this, items[i]) }
+            }
+            .setPositiveButton("Добавить") { _, _ -> addReminder() }
+            .setNegativeButton("Закрыть", null)
+            .show()
+    }
+
+    private fun addReminder() {
+        if (android.os.Build.VERSION.SDK_INT >= 33) {
+            requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 1)
+        }
+        android.app.TimePickerDialog(this, { _, h, m ->
+            val input = android.widget.EditText(this).apply { hint = "Например: покормить Барсика" }
+            androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("Текст напоминания").setView(input)
+                .setPositiveButton("Сохранить") { _, _ ->
+                    Reminders.add(this, h, m, input.text.toString().ifBlank { "Время позаботиться о питомце" })
+                }
+                .setNegativeButton("Отмена", null).show()
+        }, 8, 0, true).show()
     }
 }

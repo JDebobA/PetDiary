@@ -61,11 +61,64 @@ class PetDetailActivity : AppCompatActivity() {
 
         viewModel.getEntriesForPet(petId).observe(this) { entries ->
             val sorted = PetLogic.newestFirst(entries)
-            adapter.submitList(sorted)
+            allSorted = sorted
+            applyFilter()
+            streak = PetLogic.streak(sorted)
+            binding.calendar.setEntries(sorted)
+            val weights = sorted.filter { it.weight != null }.reversed()
+            binding.weightChart.setData(weights.map { it.weight!! }, weights.firstOrNull()?.date?.let { PetLogic.display(it) } ?: "", weights.lastOrNull()?.date?.let { PetLogic.display(it) } ?: "",
+                com.example.petdiary.data.Insights.forecast(sorted)?.takeIf { it.r2 >= 0.5 }?.kg)
+            binding.textInsights.text = "🤖 Анализ дневника\n" + com.example.petdiary.data.Insights.report(sorted).joinToString("\n")
+            binding.textBadges.text = PetLogic.badges(sorted).joinToString("   ")
             lastWeight = sorted.firstOrNull { it.weight != null }?.weight
             showHeader()
             loadWeeklyStats()
             binding.textEmptyEntries.visibility = if (entries.isEmpty()) View.VISIBLE else View.GONE
+        }
+
+        binding.editSearch.addTextChangedListener(object : android.text.TextWatcher {
+            override fun afterTextChanged(s: android.text.Editable?) { shown = 30; applyFilter() }
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) = Unit
+        })
+        binding.recyclerViewEntries.onSwipeDelete(adapter) { e -> confirmDelete("запись") { viewModel.deleteEntry(e) } }
+        binding.buttonMore.setOnClickListener { shown += 30; applyFilter() }
+        binding.calendar.onDay = { day -> binding.editSearch.setText(day) }
+        for ((btn, type) in listOf(binding.quickFeeding to EventType.FEEDING, binding.quickWalk to EventType.WALK, binding.quickMedicine to EventType.MEDICINE)) {
+            btn.setOnClickListener {
+                val today = PetLogic.toIso(java.util.Date())
+                viewModel.insertEntry(com.example.petdiary.data.DiaryEntry(petId = petId, date = today, title = type.title, description = "", eventType = type.name))
+                android.widget.Toast.makeText(this, "${type.emoji} ${type.title}: записано", android.widget.Toast.LENGTH_SHORT).show()
+            }
+        }
+        binding.buttonShareCard.setOnClickListener {
+            lifecycleScope.launch {
+                val pet = repository.getPetById(petId) ?: return@launch
+                val sub = listOfNotNull(
+                    pet.breed.ifBlank { pet.species }.ifBlank { null }, PetLogic.ageText(pet.birthDate),
+                    if (streak > 1) "🔥 $streak дн. подряд" else null
+                ).joinToString(" · ")
+                val badges = PetLogic.badges(allSorted).reversed()
+                val uri = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    ShareCard.create(this@PetDetailActivity, PetLogic.avatar(pet.species), pet.name, sub, badges)
+                }
+                startActivity(Intent.createChooser(
+                    Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM, uri)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), "Поделиться карточкой"))
+            }
+        }
+        binding.buttonReport.setOnClickListener {
+            lifecycleScope.launch {
+                val pet = repository.getPetById(petId) ?: return@launch
+                val report = PetLogic.vetReport(pet, allSorted)
+                val uri = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    PdfExport.create(this@PetDetailActivity, "report_${pet.name}".replace(" ", "_"), report)
+                }
+                val send = Intent(Intent.ACTION_SEND).setType("application/pdf")
+                    .putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    .putExtra(Intent.EXTRA_SUBJECT, "Дневник: ${pet.name}")
+                startActivity(Intent.createChooser(send, "Отправить отчёт"))
+            }
         }
 
         // Карточка питомца открывает редактирование
@@ -96,6 +149,18 @@ class PetDetailActivity : AppCompatActivity() {
     }
 
     private var lastWeight: Double? = null
+    private var streak = 0
+    private var allSorted: List<com.example.petdiary.data.DiaryEntry> = emptyList()
+
+    private var shown = 30
+
+    /** Показываем по 30 записей: список лежит внутри ScrollView и создаёт все элементы сразу. */
+    private fun applyFilter() {
+        val found = PetLogic.search(allSorted, binding.editSearch.text.toString())
+        adapter.submitList(found.take(shown))
+        binding.buttonMore.visibility = if (found.size > shown) View.VISIBLE else View.GONE
+        binding.buttonMore.text = "Показать ещё (${found.size - shown})"
+    }
 
     override fun onResume() {
         super.onResume()
@@ -111,7 +176,11 @@ class PetDetailActivity : AppCompatActivity() {
             binding.textPetBreed.text = listOfNotNull(
                 pet.breed.ifBlank { pet.species }.ifBlank { null },
                 PetLogic.ageText(pet.birthDate),
-                lastWeight?.let { "$it кг" }
+                lastWeight?.let { "$it кг" },
+                if (streak > 1) "🔥 $streak дн. подряд" else null,
+                PetLogic.daysToBirthday(pet.birthDate)?.let { d ->
+                    when { d == 0 -> "🎂 Сегодня день рождения!"; d <= 14 -> "🎂 день рождения через $d дн."; else -> null }
+                }
             ).joinToString(", ") + "\nНажмите, чтобы изменить"
         }
     }

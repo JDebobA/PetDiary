@@ -10,6 +10,9 @@
         <TextView android:id="@+id/textEventType" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="@color/text_muted" />
         <TextView android:id="@+id/textDate" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="@color/text_muted" />
         <TextView android:id="@+id/textWeight" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:textColor="@color/text_muted" />
+        <ImageView android:id="@+id/imagePhoto" android:layout_width="match_parent" android:layout_height="120dp"
+            android:layout_marginTop="8dp" android:scaleType="centerCrop" android:visibility="gone"
+            android:contentDescription="Фото записи" />
         <TextView android:id="@+id/textDescription" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="13sp" android:textColor="@color/text_main" />
     </LinearLayout>
     <ImageButton android:id="@+id/buttonEdit" android:layout_width="44dp" android:layout_height="44dp" android:background="?attr/selectableItemBackgroundBorderless" android:contentDescription="Редактировать" android:src="@drawable/ic_edit" app:tint="@color/text_muted" />
