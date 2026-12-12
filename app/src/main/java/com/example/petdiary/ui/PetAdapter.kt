@@ -6,6 +6,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.petdiary.data.Pet
+import com.example.petdiary.data.PetLogic
 import com.example.petdiary.databinding.ItemPetBinding
 
 class PetAdapter(
@@ -24,6 +25,7 @@ class PetAdapter(
     override fun onBindViewHolder(holder: PetViewHolder, position: Int) {
         val pet = getItem(position)
         holder.binding.textPetName.text = pet.name
+        holder.binding.imagePetAvatar.text = PetLogic.avatar(pet.species)
         holder.binding.textPetSpecies.text = "${pet.species} • ${pet.breed}"
         holder.binding.root.setOnClickListener { onItemClick(pet) }
         holder.binding.buttonEdit.setOnClickListener { onEditClick(pet) }

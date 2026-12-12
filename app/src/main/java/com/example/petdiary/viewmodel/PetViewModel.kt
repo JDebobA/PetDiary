@@ -12,6 +12,8 @@ class PetViewModel(private val repository: PetRepository) : ViewModel() {
 
     val allPets: LiveData<List<Pet>> = repository.allPets
 
+    val allEntries: LiveData<List<DiaryEntry>> = repository.allEntries
+
     fun insertPet(pet: Pet) = viewModelScope.launch { repository.insertPet(pet) }
     fun updatePet(pet: Pet) = viewModelScope.launch { repository.updatePet(pet) }
     fun deletePet(pet: Pet) = viewModelScope.launch { repository.deletePet(pet) }

@@ -1,6 +1,10 @@
 package com.example.petdiary.ui
 
+import android.content.res.ColorStateList
 import android.view.LayoutInflater
+import android.view.View
+import androidx.core.content.ContextCompat
+import com.example.petdiary.R
 import android.view.ViewGroup
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -43,6 +47,17 @@ class DiaryAdapter(
             else -> "📃"
         }
         holder.binding.textEventTypeIcon.text = icon
+        val color = when (type) {
+            EventType.FEEDING -> R.color.type_feeding
+            EventType.WALK -> R.color.type_walk
+            EventType.MEDICINE -> R.color.type_medicine
+            EventType.CHECKUP -> R.color.type_checkup
+            EventType.OTHER -> R.color.type_other
+        }
+        holder.binding.textEventTypeIcon.backgroundTintList =
+            ColorStateList.valueOf(ContextCompat.getColor(holder.itemView.context, color))
+        holder.binding.textWeight.visibility = if (entry.weight == null) View.GONE else View.VISIBLE
+        holder.binding.textDescription.visibility = if (entry.description.isBlank()) View.GONE else View.VISIBLE
     }
 
     class DiaryDiffCallback : DiffUtil.ItemCallback<DiaryEntry>() {

@@ -7,14 +7,14 @@
     android:orientation="vertical"
     android:padding="6dp">
 
-    <ImageView
+    <TextView
         android:id="@+id/imagePetAvatar"
-        android:layout_width="56dp"
-        android:layout_height="56dp"
+        android:layout_width="64dp"
+        android:layout_height="64dp"
         android:background="@drawable/bg_avatar_circle"
-        android:contentDescription="Питомец"
-        android:padding="12dp"
-        android:src="@drawable/ic_pet_placeholder" />
+        android:gravity="center"
+        android:text="🐾"
+        android:textSize="30sp" />
 
     <TextView
         android:id="@+id/textPetName"

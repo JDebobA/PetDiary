@@ -2,6 +2,7 @@ package com.example.petdiary.repository
 
 import com.example.petdiary.data.EventType
 import com.example.petdiary.data.PetDao
+import com.example.petdiary.data.PetLogic
 
 /**
  * Простые уведомления/напоминания - иконка колокольчика в шапке главного экрана.
@@ -23,7 +24,7 @@ class ReminderRepository(
 
         for (pet in pets) {
             val daysWalk = trackingRepository.daysSinceLastEvent(pet.id, EventType.WALK)
-            if (daysWalk == null || daysWalk >= 1) {
+            if (PetLogic.needsWalks(pet.species) && (daysWalk == null || daysWalk >= 1)) {
                 notifications.add("${pet.name}: сегодня ещё не было прогулки")
             }
 

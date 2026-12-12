@@ -1,0 +1,25 @@
+<resources>
+    <color name="primary_brown">#2E8C80</color>
+    <color name="primary_brown_dark">#1F6F66</color>
+    <color name="accent_warm">#9A6330</color>
+    <color name="bg_main">#101816</color>
+    <color name="bg_card">#1A2522</color>
+    <color name="card_subtle">#23322E</color>
+    <color name="text_main">#E8F1EE</color>
+    <color name="text_muted">#9DB2AC</color>
+    <color name="border_soft">#2C3D38</color>
+    <color name="input_bg">#23322E</color>
+    <color name="white">#FFFFFF</color>
+    <color name="coffee_brown">#2E8C80</color>
+    <color name="coffee_brown_dark">#1F6F66</color>
+    <color name="latte">#9A6330</color>
+    <color name="latte_dark">#1F6F66</color>
+    <color name="cream">#23322E</color>
+    <color name="dark_text">#E8F1EE</color>
+    <color name="white_bg">#101816</color>
+    <color name="type_feeding">#5A4026</color>
+    <color name="type_walk">#27492F</color>
+    <color name="type_medicine">#41345A</color>
+    <color name="type_checkup">#24405A</color>
+    <color name="type_other">#303C39</color>
+</resources>

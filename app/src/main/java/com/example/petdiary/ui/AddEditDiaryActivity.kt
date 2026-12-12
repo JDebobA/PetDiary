@@ -1,6 +1,10 @@
 package com.example.petdiary.ui
 
+import android.app.DatePickerDialog
 import android.os.Bundle
+import androidx.core.content.ContextCompat
+import com.example.petdiary.data.PetLogic
+import java.util.Calendar
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.ViewModelProvider
 import com.example.petdiary.data.AppDatabase
@@ -45,6 +49,15 @@ class AddEditDiaryActivity : AppCompatActivity() {
         val today = SimpleDateFormat("dd.MM.yyyy", Locale.getDefault()).format(Date())
         binding.editDate.setText(today)
 
+        binding.editDate.isFocusable = false
+        binding.editDate.setOnClickListener {
+            val c = Calendar.getInstance()
+            PetLogic.parseDate(binding.editDate.text.toString())?.let { d -> c.time = d }
+            DatePickerDialog(this, { _, y, m, d ->
+                binding.editDate.setText(String.format(Locale.US, "%02d.%02d.%04d", d, m + 1, y))
+            }, c[Calendar.YEAR], c[Calendar.MONTH], c[Calendar.DAY_OF_MONTH]).show()
+        }
+
         if (entryId != -1L) {
             binding.toolbar.title = "Редактировать запись"
             viewModel.getEntriesForPet(petId).observe(this) { entries ->
@@ -69,10 +82,10 @@ class AddEditDiaryActivity : AppCompatActivity() {
         }
 
         binding.buttonSave.setOnClickListener { saveEntry() }
-        binding.iconFeeding.setOnClickListener { selectType(EventType.FEEDING) }
-        binding.iconWalk.setOnClickListener { selectType(EventType.WALK) }
-        binding.iconMedicine.setOnClickListener { selectType(EventType.MEDICINE) }
-        binding.iconCheckup.setOnClickListener { selectType(EventType.CHECKUP) }
+        binding.layoutFeeding.setOnClickListener { selectType(EventType.FEEDING) }
+        binding.layoutWalk.setOnClickListener { selectType(EventType.WALK) }
+        binding.layoutMedicine.setOnClickListener { selectType(EventType.MEDICINE) }
+        binding.layoutCheckup.setOnClickListener { selectType(EventType.CHECKUP) }
 
     }
 
@@ -81,7 +94,11 @@ class AddEditDiaryActivity : AppCompatActivity() {
         val entryTitle = binding.editTitle.text.toString().trim()
         val description = binding.editDescription.text.toString().trim()
         val weightText = binding.editWeight.text.toString().trim()
-        val weight = weightText.toDoubleOrNull()
+        val weight = PetLogic.parseWeight(weightText)
+        if (weightText.isNotEmpty() && weight == null) {
+            binding.editWeight.error = "Введите вес числом, например 4,5"
+            return
+        }
 
         if (entryTitle.isEmpty()) {
             binding.editTitle.error = "Введите заголовок записи"
@@ -118,8 +135,8 @@ class AddEditDiaryActivity : AppCompatActivity() {
     private fun selectType(type: EventType) {
     selectedType = type
     
-    val selectedColor = getColor(com.example.petdiary.R.color.accent_warm)
-    val defaultColor = getColor(com.example.petdiary.R.color.card_subtle)
+    val selectedColor = ContextCompat.getColor(this, com.example.petdiary.R.color.accent_warm)
+    val defaultColor = ContextCompat.getColor(this, com.example.petdiary.R.color.card_subtle)
 
     binding.layoutFeeding.backgroundTintList = android.content.res.ColorStateList.valueOf(
         if (type == EventType.FEEDING) selectedColor else defaultColor

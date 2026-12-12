@@ -13,6 +13,8 @@ class PetRepository(
 
     val allPets: LiveData<List<Pet>> = petDao.getAllPets()
 
+    val allEntries: LiveData<List<DiaryEntry>> = diaryEntryDao.getAllEntries()
+
     suspend fun insertPet(pet: Pet): Long = petDao.insert(pet)
     suspend fun updatePet(pet: Pet) = petDao.update(pet)
     suspend fun deletePet(pet: Pet) = petDao.delete(pet)

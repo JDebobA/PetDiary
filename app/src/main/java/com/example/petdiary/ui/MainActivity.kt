@@ -7,6 +7,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.ViewModelProvider
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.petdiary.data.AppDatabase
+import com.example.petdiary.data.PetLogic
 import com.example.petdiary.databinding.ActivityMainBinding
 import com.example.petdiary.repository.PetRepository
 import com.example.petdiary.viewmodel.PetViewModel
@@ -64,7 +65,7 @@ class MainActivity : AppCompatActivity() {
                 intent.putExtra("petId", pet.id)
                 startActivity(intent)
             },
-            onDeleteClick = { pet -> viewModel.deletePet(pet) }
+            onDeleteClick = { pet -> confirmDelete("питомца ${pet.name} и все записи") { viewModel.deletePet(pet) } }
         )
 
         binding.recyclerViewPets.layoutManager = LinearLayoutManager(
@@ -78,6 +79,22 @@ class MainActivity : AppCompatActivity() {
             adapter.submitList(pets)
             binding.textEmpty.visibility = if (pets.isEmpty()) View.VISIBLE else View.GONE
         }
+
+        val feed = DiaryAdapter(
+            onEditClick = { e ->
+                startActivity(Intent(this, AddEditDiaryActivity::class.java).putExtra("petId", e.petId).putExtra("entryId", e.id))
+            },
+            onDeleteClick = { e -> confirmDelete("запись") { viewModel.deleteEntry(e) } }
+        )
+        binding.recyclerViewEntries.layoutManager = LinearLayoutManager(this)
+        binding.recyclerViewEntries.adapter = feed
+        fun showFeed() {
+            val names = viewModel.allPets.value.orEmpty().associate { it.id to it.name }
+            val recent = PetLogic.newestFirst(viewModel.allEntries.value.orEmpty()).take(20)
+            feed.submitList(recent.map { it.copy(title = "${names[it.petId].orEmpty()}: ${it.title}") })
+        }
+        viewModel.allEntries.observe(this) { showFeed() }
+        viewModel.allPets.observe(this) { showFeed() }
 
         binding.textDate.text = SimpleDateFormat("Сегодня, d MMMM", Locale("ru")).format(Date())
 

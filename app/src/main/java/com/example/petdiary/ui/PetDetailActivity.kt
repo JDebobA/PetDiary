@@ -10,6 +10,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.petdiary.data.AppDatabase
 import com.example.petdiary.data.EventType
+import com.example.petdiary.data.PetLogic
 import com.example.petdiary.databinding.ActivityPetDetailBinding
 import com.example.petdiary.repository.PetRepository
 import com.example.petdiary.repository.TrackingRepository
@@ -52,15 +53,24 @@ class PetDetailActivity : AppCompatActivity() {
                 intent.putExtra("entryId", entry.id)
                 startActivity(intent)
             },
-            onDeleteClick = { entry -> viewModel.deleteEntry(entry) }
+            onDeleteClick = { entry -> confirmDelete("запись") { viewModel.deleteEntry(entry) } }
         )
 
         binding.recyclerViewEntries.layoutManager = LinearLayoutManager(this)
         binding.recyclerViewEntries.adapter = adapter
 
         viewModel.getEntriesForPet(petId).observe(this) { entries ->
-            adapter.submitList(entries)
+            val sorted = PetLogic.newestFirst(entries)
+            adapter.submitList(sorted)
+            lastWeight = sorted.firstOrNull { it.weight != null }?.weight
+            showHeader()
+            loadWeeklyStats()
             binding.textEmptyEntries.visibility = if (entries.isEmpty()) View.VISIBLE else View.GONE
+        }
+
+        // Карточка питомца открывает редактирование
+        (binding.textPetName.parent as View).setOnClickListener {
+            startActivity(Intent(this, AddEditPetActivity::class.java).putExtra("petId", petId))
         }
 
         binding.fabAddEntry.setOnClickListener {
@@ -83,8 +93,27 @@ class PetDetailActivity : AppCompatActivity() {
                 .setNegativeButton("Отмена", null)
                 .show()
         }
+    }
 
-        loadWeeklyStats()
+    private var lastWeight: Double? = null
+
+    override fun onResume() {
+        super.onResume()
+        showHeader()
+    }
+
+    private fun showHeader() {
+        lifecycleScope.launch {
+            val pet = repository.getPetById(petId) ?: return@launch
+            binding.toolbar.title = pet.name
+            binding.textPetName.text = pet.name
+            binding.imagePetAvatar.text = PetLogic.avatar(pet.species)
+            binding.textPetBreed.text = listOfNotNull(
+                pet.breed.ifBlank { pet.species }.ifBlank { null },
+                PetLogic.ageText(pet.birthDate),
+                lastWeight?.let { "$it кг" }
+            ).joinToString(", ") + "\nНажмите, чтобы изменить"
+        }
     }
 
     private fun loadWeeklyStats() {

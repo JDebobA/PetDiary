@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
 import com.example.petdiary.data.AppDatabase
 import com.example.petdiary.data.Pet
+import com.example.petdiary.data.PetLogic
 import com.example.petdiary.databinding.ActivityAddEditPetBinding
 import com.example.petdiary.repository.PetRepository
 import com.example.petdiary.viewmodel.PetViewModel
@@ -64,6 +65,11 @@ class AddEditPetActivity : AppCompatActivity() {
 
         if (name.isEmpty()) {
             binding.editName.error = "Введите имя питомца"
+            return
+        }
+
+        if (birthDate.isNotEmpty() && PetLogic.parseDate(birthDate) == null) {
+            binding.editBirthDate.error = "Дата в формате дд.мм.гггг"
             return
         }
 

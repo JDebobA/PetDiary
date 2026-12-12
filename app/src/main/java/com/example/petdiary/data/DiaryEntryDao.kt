@@ -10,6 +10,9 @@ import androidx.room.Update
 @Dao
 interface DiaryEntryDao {
 
+    @Query("SELECT * FROM diary_entries")
+    fun getAllEntries(): LiveData<List<DiaryEntry>>
+
     @Insert
     suspend fun insert(entry: DiaryEntry): Long
 
